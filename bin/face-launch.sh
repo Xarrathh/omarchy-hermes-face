@@ -20,12 +20,31 @@ post() {
 current_mode() { jq -r '.params.launchMode // 0' "$CONFIG" 2>/dev/null || echo 0; }
 current_login() { jq -r '.params.launchAtStartup // 0' "$CONFIG" 2>/dev/null || echo 0; }
 
+# A window mode that only applies at the next login is a setting nobody can see working.
+# If a face window is open, close it and open it again in the new mode. Hyprland is told to
+# re-read its window rules first, because those rules used to force fullscreen and would
+# keep doing so until reloaded.
+reopen_face() {
+  local profile="${XDG_DATA_HOME:-$HOME/.local/share}/hermes-face-kiosk"
+  command -v hyprctl >/dev/null 2>&1 && hyprctl reload >/dev/null 2>&1
+  if pgrep -f -- "--user-data-dir=$profile" >/dev/null 2>&1; then
+    pkill -f -- "--user-data-dir=$profile" >/dev/null 2>&1
+    for _ in $(seq 1 25); do
+      pgrep -f -- "--user-data-dir=$profile" >/dev/null 2>&1 || break
+      sleep 0.2
+    done
+    sleep 0.4
+    setsid "$HOME/.local/bin/hermes-face-kiosk" >/dev/null 2>&1 &
+    say "Reopened the face in the new mode."
+  fi
+}
+
 case "${1:-status}" in
   fullscreen)
-    post '{"launchMode":0}' && say "The face will open fullscreen next time." || say "Could not reach the face bridge."
+    post '{"launchMode":0}' && { say "The face opens fullscreen."; reopen_face; } || say "Could not reach the face bridge."
     ;;
   windowed)
-    post '{"launchMode":1}' && say "The face will open in a window next time." || say "Could not reach the face bridge."
+    post '{"launchMode":1}' && { say "The face opens in a window."; reopen_face; } || say "Could not reach the face bridge."
     ;;
   login-on)
     post '{"launchAtStartup":1}' && say "The face will open at startup." || say "Could not reach the face bridge."
