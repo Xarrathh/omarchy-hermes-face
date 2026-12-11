@@ -28,21 +28,21 @@ case "${1:-status}" in
     post '{"launchMode":1}' && say "The face will open in a window next time." || say "Could not reach the face bridge."
     ;;
   login-on)
-    post '{"launchAtStartup":1}' && say "The face will start at login." || say "Could not reach the face bridge."
+    post '{"launchAtStartup":1}' && say "The face will open at startup." || say "Could not reach the face bridge."
     ;;
   login-off)
-    post '{"launchAtStartup":0}' && say "The face will not start at login." || say "Could not reach the face bridge."
+    post '{"launchAtStartup":0}' && say "The face will not open at startup." || say "Could not reach the face bridge."
     ;;
   toggle-login)
     if [ "$(current_login)" = "1" ]; then
-      post '{"launchAtStartup":0}' && say "The face will not start at login." || say "Could not reach the face bridge."
+      post '{"launchAtStartup":0}' && say "The face will not open at startup." || say "Could not reach the face bridge."
     else
-      post '{"launchAtStartup":1}' && say "The face will start at login." || say "Could not reach the face bridge."
+      post '{"launchAtStartup":1}' && say "The face will open at startup." || say "Could not reach the face bridge."
     fi
     ;;
   status)
     if [ "$(current_mode)" = "1" ]; then say "open: windowed"; else say "open: fullscreen"; fi
-    if [ "$(current_login)" = "1" ]; then say "login: on"; else say "login: off"; fi
+    if [ "$(current_login)" = "1" ]; then say "open at startup: yes"; else say "open at startup: no"; fi
     ;;
   *)
     echo "usage: face-launch.sh fullscreen|windowed|login-on|login-off|toggle-login|status" >&2

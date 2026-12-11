@@ -16,7 +16,7 @@
     "checked": "jq -e '.params.launchMode == 1' ~/.local/share/hermes-face/config.json >/dev/null 2>&1"
   },
   "hermes.login": {
-    "label": "Start at login",
+    "label": "Open at startup",
     "action": "~/.config/omarchy/plugins/pierregoosen.hermes-face/bin/face-launch.sh toggle-login",
     "checked": "jq -e '.params.launchAtStartup == 1' ~/.local/share/hermes-face/config.json >/dev/null 2>&1"
   },
