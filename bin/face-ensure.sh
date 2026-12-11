@@ -33,6 +33,22 @@ holder_pid() {
 }
 use_systemd() { command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1 && [ "$PORT" = "9120" ]; }
 
+# A fresh face has no Launch setting saved yet, so the schema's defaults would only be
+# words on a slider. Write them once through the bridge -- windowed, open at startup -- so
+# a new install actually opens a window at login. An existing choice is left alone, and
+# the marker keeps this to one run per install.
+apply_launch_defaults() {
+  local marker="$PREFIX/.launch-defaults-applied"
+  [ -f "$marker" ] && return 0
+  if command -v jq >/dev/null 2>&1 && [ -f "$PREFIX/config.json" ] \
+     && [ -z "$(jq -r '.params.launchMode // empty' "$PREFIX/config.json" 2>/dev/null)" ]; then
+    curl -sf -m 5 -X POST -H 'Content-Type: application/json' \
+      -d '{"launchMode":1,"launchAtStartup":1}' "http://127.0.0.1:$PORT/params" >/dev/null 2>&1 \
+      && say "ensure: first run — the face opens windowed and starts at login"
+  fi
+  : > "$marker"
+}
+
 mkdir -p "$PREFIX" || { say "ensure: cannot create $PREFIX"; exit 1; }
 MARKER="$PREFIX/.last-error"
 # The bar cannot read the log, so the reason a start failed is written where the widget's tooltip
@@ -333,6 +349,7 @@ for _ in $(seq 1 120); do
     if [ "$CHANGED" = "1" ] && [ -n "${NEW_PID:-}" ] && ! kill -0 "$NEW_PID" 2>/dev/null; then
       fail "the bridge started after the update (pid $NEW_PID) is gone; pid $(holder_pid) is answering with the old code"
     fi
+    apply_launch_defaults
     say "ensure: bridge is answering (pid $(holder_pid))"; ok; exit 0
   fi
   sleep 0.25
