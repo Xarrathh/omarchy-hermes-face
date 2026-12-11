@@ -38,7 +38,9 @@ else
   [ "${HERMES_FACE_EDIT:-0}" = "1" ] && URL="${URL}?edit=1"
   LAUNCH="$HOME/.local/bin/hermes-face-kiosk"
   if [ -x "$LAUNCH" ]; then
-    setsid "$LAUNCH" --app >/dev/null 2>&1 &
+    # No mode flag: the launcher reads the face's own Launch setting, so "Open the face"
+    # and the login entry cannot disagree about fullscreen versus windowed.
+    setsid "$LAUNCH" >/dev/null 2>&1 &
     say "focus: no window, launched the installed kiosk launcher"
   else
     for cand in chromium chromium-browser google-chrome-stable google-chrome brave-browser \
